@@ -26,6 +26,15 @@ By nature: I operate in environments where **latency approaches zero**.
 
 ---
 
+## 🏆 GitHub Achievements
+
+[![Pull Shark x2](https://img.shields.io/badge/Pull%20Shark-x2-2F81F7?style=for-the-badge&logo=github)](https://github.com/MochisCold?achievement=pull-shark&tab=achievements)
+[![Galaxy Brain](https://img.shields.io/badge/Galaxy%20Brain-Achievement-8B5CF6?style=for-the-badge&logo=github)](https://github.com/MochisCold?achievement=galaxy-brain&tab=achievements)
+[![Quickdraw](https://img.shields.io/badge/Quickdraw-Achievement-F59E0B?style=for-the-badge&logo=github)](https://github.com/MochisCold?achievement=quickdraw&tab=achievements)
+[![YOLO](https://img.shields.io/badge/YOLO-Achievement-EC4899?style=for-the-badge&logo=github)](https://github.com/MochisCold?achievement=yolo&tab=achievements)
+
+---
+
 ## ⚙️ Tech Stack
 
 ```yaml
