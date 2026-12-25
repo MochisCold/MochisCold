@@ -1,0 +1,28 @@
+{
+  "username": "MochisCold",
+  "title": "mochiscold@github",
+  "art": { "dark": "art-dark.txt", "light": "art-light.txt", "width": 520 },
+  "sections": [
+    {
+      "heading": "",
+      "rows": [
+        ["OS", "Windows 12, iOS (iPhone 14), Kali Linux"],
+        ["Uptime", "20 years"],
+        ["Kernel", "Software Engineer, Systems Architect"],
+        [],
+        ["Languages.Programming", "Rust, Java, C#, Dart"],
+        ["Frameworks", "Node.js, .NET, React"],
+        [],
+        ["Hobbies.Software", "Minecraft Modding, iOS Jailbreaking"],
+        ["Hobbies.Offline", "Piano, Violin, Lifting, Chess"]
+      ]
+    },
+    {
+      "heading": "Contact",
+      "rows": [
+        ["Email.Personal", "mozartmilan@outlook.com"],
+        ["GitHub", "MochisCold"]
+      ]
+    }
+  ]
+}
