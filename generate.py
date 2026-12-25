@@ -3,7 +3,7 @@
 python generate.py          real stats (needs GITHUB_TOKEN)
 python generate.py --demo   sample stats, no network
 """
-import calendar, io, json, os, sys, time, urllib.error, urllib.request
+import calendar, io, json, os, random, sys, time, urllib.error, urllib.request
 from datetime import date
 from html import escape
 from PIL import Image, ImageDraw, ImageOps
@@ -153,6 +153,55 @@ def read_art(path):
     return [row.ljust(cols) for row in rows]
 
 
+def color_runs(row, colors):
+    """Split a row where its color changes. In the color file, r is red and
+    o is orange; anything else is the normal text color."""
+    runs = []
+    for ch, mark in zip(row, colors.ljust(len(row))):
+        name = {"r": "rem", "o": "key"}.get(mark, "text")
+        if runs and runs[-1][1] == name:
+            runs[-1][0] += ch
+        else:
+            runs.append([ch, name])
+    return [(t.replace(" ", "\u00a0"), name) for t, name in runs]
+
+
+def snowfall(art, x, y, cw, ch):
+    """Animated flakes, clipped to the open sky so they never cross the drawing."""
+    rows, cols = len(art), len(art[0])
+    clear = lambda r, c: all(art[j][i] == " " for j in range(max(r - 1, 0), min(r + 2, rows))
+                             for i in range(max(c - 1, 0), min(c + 2, cols)))
+    sky, todo = set(), [(0, c) for c in range(cols)]
+    while todo:
+        r, c = todo.pop()
+        if 0 <= r < rows and 0 <= c < cols and (r, c) not in sky and clear(r, c):
+            sky.add((r, c))
+            todo += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+    path = ""
+    for r in range(rows):
+        c = 0
+        while c < cols:
+            start = c
+            while (r, c) in sky:
+                c += 1
+            if c > start:
+                path += f"M{x + start * cw:.1f} {y + r * ch:.1f}h{(c - start) * cw:.1f}v{ch + .1:.1f}h-{(c - start) * cw:.1f}z"
+            c += 1
+    w, h, rnd = cols * cw, rows * ch, random.Random(7)  # fixed seed: same flakes every day
+    css = f"@keyframes fall{{to{{transform:translateY({h:.1f}px)}}}}@keyframes sway{{to{{transform:translateX(7px)}}}}"
+    body = ""
+    # far, middle, near: bigger flakes fall faster. Each layer is stacked twice so the loop is seamless
+    for i, (count, glyphs, size, secs, fade) in enumerate(
+            [(110, ".", 9, 26, .5), (75, "*+", 9, 17, .7), (38, "*", 13, 11, .95)]):
+        flakes = [(x + rnd.uniform(0, w - 7), y + rnd.uniform(0, h), rnd.choice(glyphs)) for _ in range(count)]
+        dots = "".join(f'<text x="{fx:.1f}" y="{fy + k * h:.1f}">{ch_}</text>' for k in (-1, 0) for fx, fy, ch_ in flakes)
+        css += (f".s{i}{{animation:fall {secs}s linear infinite;opacity:{fade}}}.s{i} text{{font-size:{size}px}}"
+                f".w{i}{{animation:sway {3 + i}s ease-in-out infinite alternate}}")
+        body += f'<g class="w{i}"><g class="s{i} text">{dots}</g></g>'
+    css += "@media(prefers-reduced-motion:reduce){g{animation:none!important}}"
+    return f'<style>{css}</style><clipPath id="sky"><path d="{path}"/></clipPath><g clip-path="url(#sky)">{body}</g>'
+
+
 # ---------- Text ----------
 def elapsed(start, end):
     months = (end.year - start.year) * 12 + end.month - start.month
@@ -213,7 +262,7 @@ def build_lines(cfg, s):
     return lines, width
 
 
-def draw(theme, art, lines, width, pane=ART_COLS * CHAR_W):
+def draw(theme, art, lines, width, pane=ART_COLS * CHAR_W, colors=None, snow=False):
     c, pad = THEMES[theme], 18
     info_x = pad + pane + 2 * CHAR_W
     # Art always fills the same width; finer art just uses smaller characters
@@ -235,7 +284,9 @@ def draw(theme, art, lines, width, pane=ART_COLS * CHAR_W):
            + "".join(f".{k}{{fill:{v}}}" for k, v in c.items() if k != "bg")
            + f".art{{font-size:{FONT * art_w / CHAR_W:.2f}px}}</style>",
            f'<rect width="100%" height="100%" rx="15" fill="{c["bg"]}"/>']
-    out += [text(pad, i, [(row.replace(" ", "\u00a0"), "text")], art_w, art_h, ' class="art"')
+    if snow:
+        out.append(snowfall(art, pad, pad, art_w, art_h))
+    out += [text(pad, i, color_runs(row, colors[i] if colors else ""), art_w, art_h, ' class="art"')
             for i, row in enumerate(art)]
     out += [text(info_x, i, segs) for i, segs in enumerate(lines) if segs]
     with open(f"{theme}.svg", "w", encoding="utf-8") as f:
@@ -259,7 +310,9 @@ def main():
     img = None if files else load_picture(cfg, stats, demo)
     for theme in THEMES:
         if files:
-            draw(theme, read_art(files[theme]), lines, width, files.get("width", 353))
+            draw(theme, read_art(files[theme]), lines, width, files.get("width", 353),
+                 read_art(files["colors"]) if files.get("colors") else None,
+                 cfg.get("snowfall", False))
             continue
         draw(theme, ascii_art(img, len(lines), theme == "light" and cfg.get("invert_photo_in_light_mode", True)), lines, width)
 

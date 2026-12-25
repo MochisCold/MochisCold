@@ -1,7 +1,8 @@
 {
   "username": "MochisCold",
   "title": "mochiscold@github",
-  "art": { "dark": "art-dark.txt", "light": "art-light.txt", "width": 520 },
+  "art": { "dark": "art-dark.txt", "light": "art-light.txt", "colors": "art-colors.txt", "width": 520 },
+  "snowfall": true,
   "sections": [
     {
       "heading": "",
