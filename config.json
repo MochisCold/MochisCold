@@ -14,7 +14,8 @@
         ["Languages.Programming", "Rust, Java, C#, Dart"],
         ["Frameworks", "Node.js, .NET, React"],
         [],
-        ["Hobbies.Software", "Minecraft Modding, iOS Jailbreaking"],
+        ["Hobbies.Software", "Minecraft Modding"],
+        ["Hobbies.Sim", "Flight-sim plugins, avionics, & mod engineering"],
         ["Hobbies.Offline", "Piano, Violin, Lifting, Chess"]
       ]
     },
